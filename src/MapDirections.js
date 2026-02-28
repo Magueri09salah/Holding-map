@@ -287,6 +287,13 @@ const PRODUCT_MAP = [
   { keyword: "peinture", buildingId: "Alaq_wall" },
   { keyword: "papier peint", buildingId: "Alaq_wall" },
   { keyword: "accessoires", buildingId: "Alaq_wall" },
+  { keyword: "Fenomastic Emulsion Primer", buildingId: "Alaq_wall" },
+  { keyword: "Fenomastic My Home Rich Matt", buildingId: "Alaq_wall" },
+  { keyword: "Fenomastic My Home Smooth Silk", buildingId: "Alaq_wall" },
+  { keyword: "Fenomastic My Home Smooth Silk", buildingId: "Alaq_wall" },
+  { keyword: "Fenomastic Pure Colours Emulsion Matt", buildingId: "Alaq_wall" },
+  { keyword: "Fenomastic Pure Colours Enamel Gloss", buildingId: "Alaq_wall" },
+  { keyword: "Fenomastic Pure Colours Enamel Matt", buildingId: "Alaq_wall" },
   // ALAQ REAL ESTATE
   { keyword: "location", buildingId: "alaq_rs" },
   { keyword: "vente", buildingId: "alaq_rs" },
