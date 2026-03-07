@@ -238,6 +238,41 @@ const BUILDINGS = [
   }
 ];
 
+// ═══════ ZONE INFO DATA (from Cahier des Charges) ═══════
+const ZONES = {
+  zone1: {
+    name: "Zone 1",
+    description: "Zone principale du showroom – Technologies, construction et énergie",
+    buildings: ["as_carrelage", "alaq_tech", "robust", "alaq_pt", "alaq_al", "alaq_ps", "alaq_des"],
+  },
+  zone2: {
+    name: "Zone 2",
+    description: "Immobilier et aménagement intérieur",
+    buildings: ["alaq_rs", "as_placo"],
+  },
+  zone3: {
+    name: "Zone 3",
+    description: "Revêtement, peinture et étanchéité",
+    buildings: ["Alaq_wall", "seal"],
+  },
+  zone4: {
+    name: "Zone 4",
+    description: "Ateliers bois et aluminium",
+    buildings: ["boisNR", "boisNL"],
+  },
+};
+
+function getZoneForBuilding(buildingId) {
+  for (const [key, zone] of Object.entries(ZONES)) {
+    if (zone.buildings.includes(buildingId)) return zone;
+  }
+  return null;
+}
+
+function getProductsForBuilding(buildingId) {
+  return PRODUCT_MAP.filter((p) => p.buildingId === buildingId).map((p) => p.keyword);
+}
+
 // ═══════ PRODUCT/SERVICE → BUILDING SEARCH MAP ═══════
 const PRODUCT_MAP = [
   // ALAQ POST TENSION
@@ -609,6 +644,194 @@ function SearchBar({ onSelect, onClear }) {
   );
 }
 
+// ═══════ WELCOME SCREEN (Écran d'accueil) ═══════
+function WelcomeScreen({ onSearch, onViewPlan }) {
+  return (
+    <div style={{
+      position: "absolute", inset: 0, zIndex: 200,
+      background: "linear-gradient(160deg, #0b1120 0%, #1a2740 50%, #0a0f1a 100%)",
+      display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+      fontFamily: "'Segoe UI', system-ui, sans-serif",
+    }}>
+      {/* Logo / Identity */}
+      <div style={{
+        width: 100, height: 100, borderRadius: "50%",
+        background: "linear-gradient(135deg, #00c8ff, #0066cc)",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        marginBottom: 30, boxShadow: "0 0 60px rgba(0,200,255,0.3)",
+      }}>
+        <span style={{ color: "#fff", fontSize: 36, fontWeight: 800 }}>A</span>
+      </div>
+
+      <h1 style={{
+        color: "#fff", fontSize: 38, fontWeight: 700, margin: 0, letterSpacing: 1,
+        textAlign: "center",
+      }}>
+        ALAQ HOLDING
+      </h1>
+      <p style={{
+        color: "rgba(255,255,255,0.5)", fontSize: 18, margin: "12px 0 50px",
+        textAlign: "center",
+      }}>
+        Bienvenue au Showroom — Trouvez facilement votre destination
+      </p>
+
+      <div style={{ display: "flex", gap: 20 }}>
+        <button onClick={onSearch} style={{
+          padding: "18px 44px", borderRadius: 12,
+          border: "2px solid rgba(0,200,255,0.5)",
+          background: "rgba(0,200,255,0.1)",
+          color: "#fff", fontSize: 17, fontWeight: 600,
+          cursor: "pointer", transition: "all 0.2s",
+          backdropFilter: "blur(8px)",
+        }}
+        onMouseEnter={e => e.currentTarget.style.background = "rgba(0,200,255,0.25)"}
+        onMouseLeave={e => e.currentTarget.style.background = "rgba(0,200,255,0.1)"}
+        >
+          🔍 Rechercher un produit / marque
+        </button>
+
+        <button onClick={onViewPlan} style={{
+          padding: "18px 44px", borderRadius: 12,
+          border: "2px solid rgba(255,255,255,0.2)",
+          background: "rgba(255,255,255,0.05)",
+          color: "#fff", fontSize: 17, fontWeight: 600,
+          cursor: "pointer", transition: "all 0.2s",
+          backdropFilter: "blur(8px)",
+        }}
+        onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.12)"}
+        onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,0.05)"}
+        >
+          🗺️ Voir le plan du showroom
+        </button>
+      </div>
+
+      <p style={{
+        color: "rgba(255,255,255,0.2)", fontSize: 12,
+        position: "absolute", bottom: 30,
+      }}>
+        Touchez l'écran pour commencer
+      </p>
+    </div>
+  );
+}
+
+// ═══════ ZONE INFO CARD (Fiche zone) ═══════
+function ZoneCard({ building, onShowPath, onClose }) {
+  const zone = getZoneForBuilding(building.id);
+  const products = getProductsForBuilding(building.id);
+
+  return (
+    <div style={{
+      position: "absolute", top: 80, right: 20, zIndex: 150,
+      width: 300, background: "rgba(15,20,35,0.97)",
+      border: "1px solid rgba(255,255,255,0.1)",
+      borderRadius: 12, overflow: "hidden",
+      backdropFilter: "blur(16px)",
+      boxShadow: "0 20px 60px rgba(0,0,0,0.5)",
+    }}>
+      {/* Header */}
+      <div style={{
+        padding: "16px 18px", borderBottom: "1px solid rgba(255,255,255,0.08)",
+        background: `${building.color}15`,
+      }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start" }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+              <div style={{ width: 10, height: 10, borderRadius: 3, background: building.color }} />
+              <span style={{ color: "#fff", fontSize: 15, fontWeight: 700 }}>{building.name}</span>
+            </div>
+            {zone && (
+              <span style={{
+                color: "rgba(255,255,255,0.4)", fontSize: 11,
+                background: "rgba(255,255,255,0.06)", padding: "2px 8px",
+                borderRadius: 4,
+              }}>
+                {zone.name}
+              </span>
+            )}
+          </div>
+          <button onClick={onClose} style={{
+            background: "rgba(255,255,255,0.08)", border: "none",
+            color: "rgba(255,255,255,0.5)", cursor: "pointer",
+            width: 26, height: 26, borderRadius: "50%",
+            fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center",
+          }}>✕</button>
+        </div>
+        {zone && (
+          <p style={{ color: "rgba(255,255,255,0.35)", fontSize: 11, margin: "8px 0 0" }}>
+            {zone.description}
+          </p>
+        )}
+      </div>
+
+      {/* Products list */}
+      {products.length > 0 && (
+        <div style={{ padding: "12px 18px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+          <div style={{
+            color: "rgba(255,255,255,0.35)", fontSize: 10, fontWeight: 700,
+            textTransform: "uppercase", letterSpacing: 0.8, marginBottom: 8,
+          }}>
+            Produits & services
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+            {products.slice(0, 12).map((p, i) => (
+              <span key={i} style={{
+                fontSize: 11, color: "rgba(255,255,255,0.6)",
+                background: "rgba(255,255,255,0.06)",
+                padding: "3px 9px", borderRadius: 5,
+              }}>
+                {p}
+              </span>
+            ))}
+            {products.length > 12 && (
+              <span style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", padding: "3px 5px" }}>
+                +{products.length - 12} autres
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Action button */}
+      <div style={{ padding: "14px 18px" }}>
+        <button onClick={onShowPath} style={{
+          width: "100%", padding: "12px 0", borderRadius: 8,
+          border: "none", background: building.color,
+          color: "#fff", fontSize: 14, fontWeight: 700,
+          cursor: "pointer", transition: "opacity 0.2s",
+        }}
+        onMouseEnter={e => e.currentTarget.style.opacity = "0.85"}
+        onMouseLeave={e => e.currentTarget.style.opacity = "1"}
+        >
+          🧭 Afficher le chemin
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ═══════ INACTIVITY HOOK ═══════
+function useInactivityTimer(timeout, onInactive) {
+  const timerRef = useRef(null);
+
+  const reset = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(onInactive, timeout);
+  }, [timeout, onInactive]);
+
+  useEffect(() => {
+    const events = ["mousedown", "mousemove", "touchstart", "touchmove", "keydown"];
+    const handler = () => reset();
+    events.forEach((e) => window.addEventListener(e, handler));
+    reset();
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, handler));
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [reset]);
+}
+
 // ═══════════════════════════════════
 //  MAIN COMPONENT
 // ═══════════════════════════════════
@@ -617,8 +840,13 @@ export default function MapDirections() {
   const [hoveredId, setHoveredId] = useState(null);
   const [routePoints, setRoutePoints] = useState([]);
   const [routePath, setRoutePath] = useState("");
+  const [showWelcome, setShowWelcome] = useState(true);
+  const [focusSearch, setFocusSearch] = useState(false);
+  const [zoneCardBuilding, setZoneCardBuilding] = useState(null);
 
   const selectBuilding = useCallback((b) => {
+    setZoneCardBuilding(b);
+    // Also immediately show route
     setSelected(b);
     const pts = getRoute(b);
     setRoutePoints(pts);
@@ -626,6 +854,16 @@ export default function MapDirections() {
   }, []);
 
   const clearRoute = () => { setSelected(null); setRoutePoints([]); setRoutePath(""); };
+
+  // Auto-return to welcome after 60s inactivity
+  useInactivityTimer(60000, useCallback(() => {
+    setSelected(null); setRoutePoints([]); setRoutePath("");
+    setZoneCardBuilding(null);
+    setShowWelcome(true);
+  }, []));
+
+  const handleEnterSearch = () => { setShowWelcome(false); setFocusSearch(true); };
+  const handleEnterPlan = () => { setShowWelcome(false); };
 
   const walkMinutes = routePoints.length > 1
     ? Math.max(1, Math.ceil(pathLength(routePoints) / 50 * 10 / 1.4 / 60))
@@ -660,6 +898,10 @@ export default function MapDirections() {
       fontFamily: "'Segoe UI', system-ui, sans-serif",
       display: "flex", flexDirection: "column", overflow: "hidden",
     }}>
+
+    {showWelcome && (
+        <WelcomeScreen onSearch={handleEnterSearch} onViewPlan={handleEnterPlan} />
+      )}
       {/* ── HEADER ── */}
       <div style={{
         padding: "10px 20px", display: "flex", alignItems: "center",
@@ -776,6 +1018,16 @@ export default function MapDirections() {
               </g>
             ))} */}
           </svg>
+            {/* ── ZONE INFO CARD ── */}
+          {zoneCardBuilding && (
+            <ZoneCard
+              building={zoneCardBuilding}
+              onShowPath={() => {
+                selectBuilding(zoneCardBuilding);
+              }}
+              onClose={() => setZoneCardBuilding(null)}
+            />
+          )}
         </div>
       </div>
 
